@@ -1,0 +1,383 @@
+@import "tailwindcss";
+
+/*
+ * 颜色只在这里定义（唯一来源），组件只使用语义 token：
+ *   background / surface / surface-hover / foreground / foreground-secondary /
+ *   muted / border / border-strong / primary / primary-hover / primary-soft /
+ *   primary-foreground / tab-active / tab-active-foreground / danger / warning / success
+ * 配色来源：jett-wu.github.io（浅色白底 + #b509ac；深色 #1c1c1d/#212529 + #2698ba）。
+ * 业务组件禁止写 hex/rgb；确需特殊色时在这里加 token。
+ */
+@theme {
+  --font-sans: "Inter", "SF Pro Text", -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+
+  --color-background: #ffffff;
+  --color-surface: #f7f7f8;
+  --color-surface-hover: #f0f0f2;
+  --color-foreground: #111315;
+  --color-foreground-secondary: #4b4f55;
+  --color-muted: #828282;
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-border-strong: rgba(0, 0, 0, 0.18);
+  --color-primary: #2698ba;
+  --color-primary-hover: #1f86a6;
+  --color-primary-soft: #e8f4f8;
+  --color-primary-foreground: #ffffff;
+  --color-tab-active: #2698ba;
+  --color-tab-active-foreground: #ffffff;
+  --color-danger: #b9382f;
+  --color-warning: #a96300;
+  --color-success: #167a4f;
+
+  --radius-field: 10px;
+  --radius-card: 14px;
+  --radius-xl2: 18px;
+
+  --text-display: clamp(30px, 2.6vw, 38px);
+  --text-h1: clamp(22px, 1.7vw, 26px);
+  --text-h2: 18px;
+  --text-body: 15px;
+  --text-sm: 14px;
+  --text-caption: 13px;
+  --text-micro: 12px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 18px 40px -24px rgba(16, 24, 40, 0.28);
+}
+
+[data-theme="dark"] {
+  --color-background: #1c1c1d;
+  --color-surface: #212529;
+  --color-surface-hover: #272b30;
+  --color-foreground: #e8e8e8;
+  --color-foreground-secondary: #b8bcc1;
+  --color-muted: #828282;
+  --color-border: #424246;
+  --color-border-strong: #54565a;
+  --color-primary: #2698ba;
+  --color-primary-hover: #7fd3e8;
+  --color-primary-soft: #102b31;
+  --color-primary-foreground: #0b1116;
+  --color-tab-active: #1f86a6;
+  --color-tab-active-foreground: #ffffff;
+  --color-danger: #e5645a;
+  --color-warning: #e0a04a;
+  --color-success: #4cc38a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+}
+
+:root {
+  color-scheme: light;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@utility ease-apple {
+  transition-timing-function: var(--ease-apple);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 280ms var(--ease-apple), color 280ms var(--ease-apple);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
+    outline-offset: 2px;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}.page-in {
+  animation: page-in 220ms var(--ease-apple) backwards;
+}
+
+/* 主题切换期间：统一平滑过渡颜色，避免生硬跳变 */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 280ms;
+  transition-timing-function: var(--ease-apple);
+}
+
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-25deg) scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.theme-icon-enter {
+  animation: theme-icon-in 260ms var(--ease-apple) both;
+}
+
+.canvas-grid {
+  background-image: radial-gradient(circle at 1px 1px, var(--color-border) 1px, transparent 0);
+  background-size: 22px 22px;
+  opacity: 0.6;
+}
+
+.hero-wash {
+  background: radial-gradient(
+    62% 100% at 50% 0%,
+    color-mix(in srgb, var(--color-primary) 8%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 右栏滚动容器始终预留滚动条槽，避免内容变长时整栏横向跳一下 */
+.right-panel-scroll {
+  scrollbar-gutter: stable;
+}
+
+/* 原文预览区域使用更明显的滚动条，便于表格横向/纵向拖动 */
+.preview-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-gutter: stable;
+}
+
+.preview-scroll::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.preview-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.preview-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+.preview-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-muted);
+  background-clip: content-box;
+}
+
+.preview-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 原文预览：普通状态作为右栏内容；放大时用原生 dialog 顶层显示 */
+dialog.preview-dialog {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+dialog.preview-dialog-expanded {
+  position: fixed;
+  inset: 16px;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+}
+
+dialog.preview-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+/* 右栏 Tab 内容切换 */
+.tab-content {
+  animation: tab-content-in 160ms ease-out;
+}
+
+@keyframes tab-content-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+@keyframes answer-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+    filter: blur(3px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes loading-sweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(420%);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes answer-sheen {
+  from {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-12deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(160%) skewX(-12deg);
+  }
+}
+
+@layer utilities {
+  .answer-reveal {
+    position: relative;
+    animation: answer-reveal 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .answer-reveal::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: 42%;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      color-mix(in srgb, var(--color-primary) 7%, transparent),
+      transparent
+    );
+    animation: answer-sheen 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .loading-sweep {
+    animation: loading-sweep 1.6s var(--ease-apple) infinite;
+  }
+
+  .answer-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface-hover);
+  }
+
+  .answer-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-foreground) 7%, transparent),
+      transparent
+    );
+    animation: skeleton-shimmer 1.8s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-reveal,
+  .answer-reveal::after,
+  .loading-sweep,
+  .answer-skeleton::after {
+    animation: none;
+  }
+}
